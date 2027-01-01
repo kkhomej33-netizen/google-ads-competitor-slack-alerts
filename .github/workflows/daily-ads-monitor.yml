@@ -1,0 +1,56 @@
+name: Daily Competitor Google Ads Alerts
+
+on:
+  schedule:
+    # 每日 UTC 09:00 自动运行增量监测（可按团队时区调整 Cron）
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+    inputs:
+      domains:
+        description: "Comma-separated competitor domains (overrides COMPETITOR_DOMAINS variable)"
+        required: false
+        default: ""
+      region:
+        description: "Region code (ALL, US, GB, DE, FR, JP, etc.)"
+        required: false
+        default: ""
+      format:
+        description: "Creative format (ALL, TEXT, IMAGE, VIDEO)"
+        required: false
+        default: ""
+      dry_run:
+        description: "Print webhook payload to logs without posting (true/false)"
+        required: false
+        default: "false"
+
+permissions:
+  contents: read
+
+jobs:
+  monitor-google-ads:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12 (zero external dependencies)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run incremental Google Ads Transparency monitor
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+          WEBHOOK_PLATFORM: ${{ vars.WEBHOOK_PLATFORM || 'auto' }}
+          COMPETITOR_DOMAINS: ${{ github.event.inputs.domains || vars.COMPETITOR_DOMAINS || 'shopify.com' }}
+          ADS_REGION: ${{ github.event.inputs.region || vars.ADS_REGION || 'US' }}
+          ADS_FORMAT: ${{ github.event.inputs.format || vars.ADS_FORMAT || 'ALL' }}
+          DAYS_BACK: ${{ vars.DAYS_BACK || '14' }}
+          MONITOR_NAME: ${{ vars.MONITOR_NAME || 'daily-competitor-ads' }}
+          INCLUDE_CREATIVE_DETAILS: ${{ vars.INCLUDE_CREATIVE_DETAILS || 'false' }}
+          ENRICH_LANDING_PAGES: ${{ vars.ENRICH_LANDING_PAGES || 'false' }}
+          MAX_RESULTS: ${{ vars.MAX_RESULTS || '50' }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+        run: python3 scripts/run_monitor.py
