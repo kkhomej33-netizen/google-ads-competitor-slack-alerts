@@ -1,0 +1,80 @@
+# Google Ads Transparency 竞品新广告增量监控 Composite Action（零第三方依赖）
+name: "Google Ads Competitor Alerts"
+description: "Monitor competitor Google Ads Transparency creatives incrementally and alert Slack, Discord, Feishu, DingTalk, or Teams"
+author: "kkhomej33-netizen"
+branding:
+  icon: "trending-up"
+  color: "blue"
+
+inputs:
+  apify_token:
+    description: "Apify API token (pass via secrets.APIFY_TOKEN)"
+    required: true
+  webhook_url:
+    description: "Destination webhook URL (Slack, Discord, Feishu, DingTalk, Teams, or custom JSON)"
+    required: false
+    default: ""
+  webhook_platform:
+    description: "Webhook platform: auto | slack | discord | feishu | dingtalk | teams | generic"
+    required: false
+    default: "auto"
+  competitor_domains:
+    description: "Comma-separated competitor domains to monitor"
+    required: true
+  ads_region:
+    description: "Region code (ALL, US, GB, DE, FR, JP, etc.)"
+    required: false
+    default: "US"
+  ads_format:
+    description: "Creative format filter: ALL | TEXT | IMAGE | VIDEO"
+    required: false
+    default: "ALL"
+  days_back:
+    description: "Lookback window in days"
+    required: false
+    default: "14"
+  monitor_name:
+    description: "Named Apify Key-Value Store deduplication key"
+    required: false
+    default: "daily-competitor-ads"
+  include_creative_details:
+    description: "Include creative body text & EU DSA impression ranges (true/false)"
+    required: false
+    default: "false"
+  enrich_landing_pages:
+    description: "Fetch landing page UTM & pixel signals via <=64KB HTTP (true/false)"
+    required: false
+    default: "false"
+  max_results:
+    description: "Maximum ads per run"
+    required: false
+    default: "50"
+  dry_run:
+    description: "Print formatted webhook JSON without posting (true/false)"
+    required: false
+    default: "false"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python 3.12
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Run Google Ads Transparency monitor
+      shell: bash
+      env:
+        APIFY_TOKEN: ${{ inputs.apify_token }}
+        WEBHOOK_URL: ${{ inputs.webhook_url }}
+        WEBHOOK_PLATFORM: ${{ inputs.webhook_platform }}
+        COMPETITOR_DOMAINS: ${{ inputs.competitor_domains }}
+        ADS_REGION: ${{ inputs.ads_region }}
+        ADS_FORMAT: ${{ inputs.ads_format }}
+        DAYS_BACK: ${{ inputs.days_back }}
+        MONITOR_NAME: ${{ inputs.monitor_name }}
+        INCLUDE_CREATIVE_DETAILS: ${{ inputs.include_creative_details }}
+        ENRICH_LANDING_PAGES: ${{ inputs.enrich_landing_pages }}
+        MAX_RESULTS: ${{ inputs.max_results }}
+        DRY_RUN: ${{ inputs.dry_run }}
+      run: python3 "${{ github.action_path }}/scripts/run_monitor.py"

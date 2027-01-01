@@ -28,6 +28,8 @@ permissions:
 
 jobs:
   monitor-google-ads:
+    # 防红叉守卫：未配置竞品域名变量时，每日定时任务优雅跳过；手动触发或配置后自动运行
+    if: github.event_name == 'workflow_dispatch' || vars.COMPETITOR_DOMAINS != ''
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
