@@ -147,7 +147,7 @@ def test_four_channel_payload_formatting() -> None:
 
     # 4. 钉钉 Markdown 校验
     dingtalk_payload = run_monitor.format_webhook_payload("dingtalk", SAMPLE_ADS, summary)
-    assert dingtalk_payload["msg_type"] == "markdown"
+    assert dingtalk_payload["msgtype"] == "markdown"
     assert "shopify.com" in dingtalk_payload["markdown"]["text"]
     assert "VIDEO" in dingtalk_payload["markdown"]["text"]
 
@@ -249,7 +249,7 @@ def test_end_to_end_mock_apify_silent_and_four_webhooks() -> None:
         assert "blocks" in webhook_requests[0]["body"]
         assert "embeds" in webhook_requests[1]["body"]
         assert webhook_requests[2]["body"]["msg_type"] == "interactive"
-        assert webhook_requests[3]["body"]["msg_type"] == "markdown"
+        assert webhook_requests[3]["body"]["msgtype"] == "markdown"
 
         # 4. DRY_RUN 模式 -> 生成载荷但不发送任何 HTTP Webhook 请求
         before_count = len(webhook_requests)

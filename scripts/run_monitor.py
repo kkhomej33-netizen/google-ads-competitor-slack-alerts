@@ -406,7 +406,7 @@ def format_dingtalk_payload(new_ads: list[dict[str, Any]], summary: dict[str, An
     body_lines.append(f"\n> 运行时间：{summary['generatedAtUtc']} · [查看数据源]({ACTOR_STORE_URL})")
 
     return {
-        "msg_type": "markdown",
+        "msgtype": "markdown",
         "markdown": {
             "title": f"竞品 Google Ads 上新告警 ({total} 条)",
             "text": "\n".join(body_lines),
